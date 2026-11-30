@@ -306,6 +306,11 @@ class ScreenStackHeaderConfigViewManager :
         value: String?,
     ) = Unit
 
+    override fun setPassesTouchesThroughBackground(
+        view: ScreenStackHeaderConfig?,
+        value: Boolean,
+    ) = Unit
+
     override fun setTopInsetEnabled(
         config: ScreenStackHeaderConfig,
         topInsetEnabled: Boolean,

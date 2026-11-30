@@ -1211,6 +1211,8 @@ static RCTResizeMode resizeModeFromCppEquiv(react::ImageResizeMode resizeMode)
     needsNavigationControllerLayout = YES;
   }
 
+  _passesTouchesThroughBackground = newScreenProps.passesTouchesThroughBackground;
+
   if (newScreenProps.backButtonInCustomView != _backButtonInCustomView) {
     [self setBackButtonInCustomView:newScreenProps.backButtonInCustomView];
   }

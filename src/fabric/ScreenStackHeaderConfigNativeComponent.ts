@@ -67,6 +67,7 @@ export interface NativeProps extends ViewProps {
   largeTitleHideShadow?: boolean | undefined;
   largeTitleColor?: ColorValue | undefined;
   translucent?: boolean | undefined;
+  passesTouchesThroughBackground?: boolean | undefined;
   title?: string | undefined;
   titleFontFamily?: string | undefined;
   titleFontSize?: CT.Int32 | undefined;

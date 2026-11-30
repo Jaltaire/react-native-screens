@@ -1133,7 +1133,8 @@ RNS_IGNORE_SUPER_CALL_END
 // cannot be clicked, so we check it by ourselves
 - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event
 {
-  if (CGRectContainsPoint(_controller.navigationBar.frame, point)) {
+  UINavigationBar *navigationBar = _controller.navigationBar;
+  if (CGRectContainsPoint(navigationBar.frame, point)) {
     RNSScreenView *topMostScreen = (RNSScreenView *)_reactSubviews.lastObject;
     UIView *headerConfig = topMostScreen.findHeaderConfig;
     if ([headerConfig isKindOfClass:[RNSScreenStackHeaderConfig class]]) {
@@ -1142,9 +1143,32 @@ RNS_IGNORE_SUPER_CALL_END
       if (headerHitTestResult != nil) {
         return headerHitTestResult;
       }
+
+      RNSScreenStackHeaderConfig *config = (RNSScreenStackHeaderConfig *)headerConfig;
+      if (config.translucent && config.passesTouchesThroughBackground) {
+        UIView *hitTestResult = [super hitTest:point withEvent:event];
+        if (![self isBackgroundOfNavigationBar:navigationBar hitTestResult:hitTestResult]) {
+          return hitTestResult;
+        }
+        return [topMostScreen hitTest:[self convertPoint:point toView:topMostScreen] withEvent:event];
+      }
     }
   }
   return [super hitTest:point withEvent:event];
+}
+
+- (BOOL)isBackgroundOfNavigationBar:(UINavigationBar *)navigationBar hitTestResult:(nullable UIView *)hitTestResult
+{
+  if (hitTestResult == nil || ![hitTestResult isDescendantOfView:navigationBar]) {
+    return NO;
+  }
+  UIView *titleView = navigationBar.topItem.titleView;
+  for (UIView *view = hitTestResult; view != navigationBar; view = view.superview) {
+    if ([view isKindOfClass:[UIControl class]] || [view isKindOfClass:[UISearchBar class]] || view == titleView) {
+      return NO;
+    }
+  }
+  return YES;
 }
 
 #if !TARGET_OS_TV && !TARGET_OS_VISION

@@ -934,6 +934,20 @@ export interface ScreenStackHeaderConfigProps extends ViewProps {
    */
   translucent?: boolean | undefined;
   /**
+   * Boolean indicating whether a touch on the navigation bar's background passes through to the screen's content.
+   *
+   * By default, UIKit's navigation bar takes every touch inside its frame, also where nothing is drawn, so content
+   * rendered beneath a translucent bar cannot be pressed there. When this is `true` and `translucent` is `true`, a
+   * touch that lands on the bar's background goes to the screen's content beneath the bar instead. The bar's buttons
+   * (its bar button items, back button, and title menu), a custom title view, and the search bar keep their touches,
+   * while a plain text title, which takes no touches of its own, lets them through like the background.
+   *
+   * Has no effect when `translucent` is not `true`. Defaults to `false`.
+   *
+   * @platform ios
+   */
+  passesTouchesThroughBackground?: boolean | undefined;
+  /**
    * Allows to override system appearance for the navigation bar.
    *
    * Does not support dynamic changes to the prop value for the currently visible screen.
