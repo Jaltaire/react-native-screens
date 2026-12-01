@@ -1,13 +1,16 @@
 import type { ScenarioGroup } from '@apps/tests/shared/helpers';
 import TestStackV4Orientation from './stack-v4-orientation';
 import TestStackV4HeaderPassesTouchesThroughBackgroundIOS from './test-stack-v4-header-passes-touches-through-background-ios';
+import TestStackV4SheetCenteringInsetsIOS from './test-stack-v4-sheet-centering-insets-ios';
 
 export { default as TestStackV4Orientation } from './stack-v4-orientation';
 export { default as TestStackV4HeaderPassesTouchesThroughBackgroundIOS } from './test-stack-v4-header-passes-touches-through-background-ios';
+export { default as TestStackV4SheetCenteringInsetsIOS } from './test-stack-v4-sheet-centering-insets-ios';
 
 const scenarios = {
   TestStackV4Orientation,
   TestStackV4HeaderPassesTouchesThroughBackgroundIOS,
+  TestStackV4SheetCenteringInsetsIOS,
 };
 
 const StackV4ScenarioGroup: ScenarioGroup<keyof typeof scenarios> = {

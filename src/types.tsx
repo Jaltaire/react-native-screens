@@ -7,6 +7,7 @@ import {
   TargetedEvent,
   ColorValue,
   ImageSourcePropType,
+  Insets,
 } from 'react-native';
 import type {
   BlurEffect,
@@ -486,6 +487,22 @@ export interface ScreenProps extends ViewProps {
    * @platform ios
    */
   sheetPreferredContentWidth?: number | undefined;
+  /**
+   * Insets, in points, from the edges of the window a sheet is presented in.
+   * When set on a `modal`, `formSheet`, or `pageSheet` screen, the sheet
+   * centers itself over the region of the window that the insets leave, as
+   * `UISheetPresentationController.sourceView` describes, instead of over the
+   * whole window. This matters where the system lays a sheet out as a
+   * floating card narrower than the window (a regular-width window), and
+   * where the window's content area is not centered in it, for example when
+   * a system bar takes one side. Where the system attaches the sheet to the
+   * window's edges, it is placed as usual. An edge left out counts as `0`,
+   * and every edge must be non-negative. Defaults to `undefined`, which
+   * leaves the placement to the system.
+   *
+   * @platform ios
+   */
+  sheetCenteringInsets?: Insets | undefined;
   /**
    * Boolean indicating whether the sheet shows a grabber at the top.
    * Works only when `stackPresentation` is set to `formSheet`.

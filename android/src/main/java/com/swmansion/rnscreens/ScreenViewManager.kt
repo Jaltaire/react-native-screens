@@ -376,6 +376,11 @@ open class ScreenViewManager :
         value: Float,
     ) = Unit
 
+    override fun setSheetCenteringInsets(
+        view: Screen?,
+        value: ReadableMap?,
+    ) = Unit
+
     override fun setSheetExpandsWhenScrolledToEdge(
         view: Screen,
         value: Boolean,

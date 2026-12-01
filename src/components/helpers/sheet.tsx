@@ -7,6 +7,12 @@ export const SHEET_COMPAT_LARGE = [1.0];
 export const SHEET_COMPAT_MEDIUM = [0.5];
 export const SHEET_COMPAT_ALL = [0.5, 1.0];
 export const SHEET_DIMMED_ALWAYS = -1;
+export const SHEET_CENTERING_INSETS_UNSET = {
+  top: -1,
+  right: -1,
+  bottom: -1,
+  left: -1,
+};
 
 export function assertDetentsArrayIsSorted(array: number[]) {
   for (let i = 1; i < array.length; i++) {
@@ -99,6 +105,29 @@ export function resolveSheetInitialDetentIndex(
     return 0;
   }
   return index;
+}
+
+export function resolveSheetCenteringInsets(
+  insets: ScreenProps['sheetCenteringInsets'],
+): typeof SHEET_CENTERING_INSETS_UNSET {
+  if (insets == null) {
+    return SHEET_CENTERING_INSETS_UNSET;
+  }
+  const resolved = {
+    top: insets.top ?? 0,
+    right: insets.right ?? 0,
+    bottom: insets.bottom ?? 0,
+    left: insets.left ?? 0,
+  };
+  if (Object.values(resolved).some(edge => !(edge >= 0))) {
+    if (__DEV__) {
+      throw new Error(
+        "[RNScreens] Provided value of 'sheetCenteringInsets' prop has an edge that is not a non-negative number.",
+      );
+    }
+    return SHEET_CENTERING_INSETS_UNSET;
+  }
+  return resolved;
 }
 
 function isIndexInClosedRange(

@@ -575,6 +575,10 @@ RNS_IGNORE_SUPER_CALL_END
         return;
       }
 
+      if ([next isKindOfClass:[RNSScreen class]]) {
+        [((RNSScreen *)next).screenView applySheetCenteringInWindow:previous.view.window];
+      }
+
       [previous presentViewController:next
                              animated:shouldAnimate
                            completion:^{

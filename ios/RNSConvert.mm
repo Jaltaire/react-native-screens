@@ -237,6 +237,13 @@
   return array;
 }
 
++ (UIEdgeInsets)edgeInsetsFromSheetCenteringInsetsCppStruct:
+    (const react::RNSScreenSheetCenteringInsetsStruct &)sheetCenteringInsets
+{
+  return UIEdgeInsetsMake(
+      sheetCenteringInsets.top, sheetCenteringInsets.left, sheetCenteringInsets.bottom, sheetCenteringInsets.right);
+}
+
 + (NSDictionary *)gestureResponseDistanceDictFromCppStruct:
     (const react::RNSScreenGestureResponseDistanceStruct &)gestureResponseDistance
 {

@@ -25,6 +25,7 @@ import { usePrevious } from './helpers/usePrevious';
 import {
   SHEET_DIMMED_ALWAYS,
   resolveSheetAllowedDetents,
+  resolveSheetCenteringInsets,
   resolveSheetInitialDetentIndex,
   resolveSheetLargestUndimmedDetent,
 } from './helpers/sheet';
@@ -105,6 +106,7 @@ export const InnerScreen = React.forwardRef<ScreenInstance, ScreenProps>(
       sheetInitialDetentIndex = 0,
       sheetShouldOverflowTopInset = false,
       sheetDefaultResizeAnimationEnabled = true,
+      sheetCenteringInsets,
       // Other
       screenId,
       stackPresentation,
@@ -242,6 +244,9 @@ export const InnerScreen = React.forwardRef<ScreenInstance, ScreenProps>(
             }
             sheetGrabberVisible={sheetGrabberVisible}
             sheetCornerRadius={sheetCornerRadius}
+            sheetCenteringInsets={resolveSheetCenteringInsets(
+              sheetCenteringInsets,
+            )}
             sheetExpandsWhenScrolledToEdge={sheetExpandsWhenScrolledToEdge}
             sheetInitialDetent={resolvedSheetInitialDetentIndex}
             fullScreenSwipeEnabled={parseBooleanToOptionalBooleanNativeProp(

@@ -37,6 +37,13 @@ type GestureResponseDistanceType = Readonly<{
   bottom: CT.Float;
 }>;
 
+type SheetCenteringInsetsType = Readonly<{
+  top?: CT.WithDefault<CT.Float, -1.0>;
+  right?: CT.WithDefault<CT.Float, -1.0>;
+  bottom?: CT.WithDefault<CT.Float, -1.0>;
+  left?: CT.WithDefault<CT.Float, -1.0>;
+}>;
+
 type StackPresentation =
   | 'push'
   | 'modal'
@@ -94,6 +101,7 @@ export interface NativeProps extends ViewProps {
   sheetGrabberVisible?: CT.WithDefault<boolean, false>;
   sheetCornerRadius?: CT.WithDefault<CT.Float, -1.0>;
   sheetPreferredContentWidth?: CT.WithDefault<CT.Float, -1.0>;
+  sheetCenteringInsets?: SheetCenteringInsetsType | undefined;
   sheetExpandsWhenScrolledToEdge?: CT.WithDefault<boolean, false>;
   sheetInitialDetent?: CT.WithDefault<CT.Int32, 0>;
   sheetElevation?: CT.WithDefault<CT.Int32, 24>;

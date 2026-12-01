@@ -119,6 +119,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) BOOL sheetGrabberVisible;
 @property (nonatomic) CGFloat sheetCornerRadius;
 @property (nonatomic) CGFloat sheetPreferredContentWidth;
+@property (nonatomic) UIEdgeInsets sheetCenteringInsets;
 @property (nonatomic) NSInteger sheetInitialDetent;
 @property (nonatomic) BOOL sheetExpandsWhenScrolledToEdge;
 #endif // !TARGET_OS_TV
@@ -143,6 +144,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)notifyWillAppear;
 - (void)applyPresentedModalSheetSizing;
+- (void)applySheetCenteringInWindow:(nullable UIWindow *)window;
+- (void)removeSheetCenteringView;
 - (void)notifyWillDisappear;
 - (void)notifyAppear;
 - (void)notifyDisappear;

@@ -62,6 +62,7 @@ struct ContentWrapperBox {
   ContentWrapperBox _contentWrapperBox;
   bool _sheetHasInitialDetentSet;
   BOOL _appliedSheetPreferredContentWidth;
+  UIView *_sheetCenteringView;
   BOOL _shouldUpdateScrollEdgeEffects;
   UITapGestureRecognizer *_backdropTapGestureRecognizer;
   RCTSurfaceTouchHandler *_touchHandler;
@@ -102,6 +103,7 @@ struct ContentWrapperBox {
 #if !TARGET_OS_TV
   _sheetExpandsWhenScrolledToEdge = YES;
   _sheetPreferredContentWidth = -1.0;
+  _sheetCenteringInsets = UIEdgeInsetsMake(-1.0, -1.0, -1.0, -1.0);
 #endif // !TARGET_OS_TV
   _sheetsScrollView = nil;
   _sheetsScrollViewTag = 0;
@@ -326,6 +328,82 @@ RNS_IGNORE_SUPER_CALL_END
     }
   }
 #endif // RNS_IPHONE_OS_VERSION_AVAILABLE(17_0)
+}
+#endif // !TARGET_OS_TV
+
+- (BOOL)isPresentedAsSheet
+{
+  switch (_stackPresentation) {
+    case RNSScreenStackPresentationModal:
+    case RNSScreenStackPresentationFormSheet:
+    case RNSScreenStackPresentationPageSheet:
+      return YES;
+    default:
+      return NO;
+  }
+}
+
+- (BOOL)hasSheetCenteringInsets
+{
+#if !TARGET_OS_TV
+  return _sheetCenteringInsets.top >= 0 && _sheetCenteringInsets.left >= 0 && _sheetCenteringInsets.bottom >= 0 &&
+      _sheetCenteringInsets.right >= 0;
+#else
+  return NO;
+#endif // !TARGET_OS_TV
+}
+
+- (void)applyPresentedSheetCentering
+{
+  [self applySheetCenteringInWindow:_controller.presentingViewController.view.window];
+}
+
+- (void)applySheetCenteringInWindow:(nullable UIWindow *)window
+{
+#if !TARGET_OS_TV && !TARGET_OS_VISION
+  if (![self isPresentedAsSheet] || window == nil) {
+    return;
+  }
+  UISheetPresentationController *sheet = _controller.sheetPresentationController;
+  if (sheet == nil) {
+    return;
+  }
+  UIView *sourceView = nil;
+  if ([self hasSheetCenteringInsets]) {
+    if (_sheetCenteringView == nil) {
+      _sheetCenteringView = [UIView new];
+      _sheetCenteringView.userInteractionEnabled = NO;
+      _sheetCenteringView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    }
+    if (_sheetCenteringView.superview != window) {
+      [window insertSubview:_sheetCenteringView atIndex:0];
+    }
+    _sheetCenteringView.frame = UIEdgeInsetsInsetRect(window.bounds, _sheetCenteringInsets);
+    sourceView = _sheetCenteringView;
+  } else {
+    [_sheetCenteringView removeFromSuperview];
+  }
+  if (sheet.sourceView != sourceView) {
+    BOOL animate = _controller.presentingViewController != nil && !_controller.isBeingPresented;
+    [self setPropertyForSheet:sheet
+                    withBlock:^{
+                      sheet.sourceView = sourceView;
+                    }
+                      animate:animate];
+  }
+#endif // !TARGET_OS_TV && !TARGET_OS_VISION
+}
+
+- (void)removeSheetCenteringView
+{
+  [_sheetCenteringView removeFromSuperview];
+}
+
+#if !TARGET_OS_TV
+- (void)setSheetCenteringInsets:(UIEdgeInsets)sheetCenteringInsets
+{
+  _sheetCenteringInsets = sheetCenteringInsets;
+  [self applyPresentedSheetCentering];
 }
 #endif // !TARGET_OS_TV
 
@@ -874,6 +952,7 @@ RNS_IGNORE_SUPER_CALL_END
 - (void)invalidateImpl
 {
   _invalidated = YES;
+  [_sheetCenteringView removeFromSuperview];
 
   // Since the scroll view might get immediately recycled we remove ourselves
   // immediately.
@@ -1397,6 +1476,11 @@ RNS_IGNORE_SUPER_CALL_END
   if (newScreenProps.sheetPreferredContentWidth != oldScreenProps.sheetPreferredContentWidth) {
     [self setSheetPreferredContentWidth:newScreenProps.sheetPreferredContentWidth];
   }
+  UIEdgeInsets sheetCenteringInsets =
+      [RNSConvert edgeInsetsFromSheetCenteringInsetsCppStruct:newScreenProps.sheetCenteringInsets];
+  if (!UIEdgeInsetsEqualToEdgeInsets(sheetCenteringInsets, _sheetCenteringInsets)) {
+    [self setSheetCenteringInsets:sheetCenteringInsets];
+  }
   [self setSheetExpandsWhenScrolledToEdge:newScreenProps.sheetExpandsWhenScrolledToEdge];
 
   if (newScreenProps.sheetAllowedDetents != oldScreenProps.sheetAllowedDetents) {
@@ -1647,6 +1731,7 @@ Class<RCTComponentViewProtocol> RNSScreenCls(void)
 {
   [super viewDidDisappear:animated];
   if (self.parentViewController == nil && self.presentingViewController == nil) {
+    [self.screenView removeSheetCenteringView];
     if (self.screenView.preventNativeDismiss) {
       // if we want to prevent the native dismiss, we do not send dismissal event,
       // but instead call `updateContainer`, which restores the JS navigation stack

@@ -47,6 +47,9 @@ namespace react = facebook::react;
 + (NSDictionary *)gestureResponseDistanceDictFromCppStruct:
     (const react::RNSScreenGestureResponseDistanceStruct &)gestureResponseDistance;
 
++ (UIEdgeInsets)edgeInsetsFromSheetCenteringInsetsCppStruct:
+    (const react::RNSScreenSheetCenteringInsetsStruct &)sheetCenteringInsets;
+
 #if !TARGET_OS_VISION
 + (UITextAutocapitalizationType)UITextAutocapitalizationTypeFromCppEquivalent:
     (react::RNSSearchBarAutoCapitalize)autoCapitalize;
