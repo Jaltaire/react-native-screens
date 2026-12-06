@@ -196,6 +196,13 @@ class ScreenStackHeaderConfigViewManager :
         config.setTranslucent(translucent)
     }
 
+    override fun setPassesTouchesThroughBackground(
+        config: ScreenStackHeaderConfig,
+        passesTouchesThroughBackground: Boolean,
+    ) {
+        config.passesTouchesThroughBackground = passesTouchesThroughBackground
+    }
+
     override fun setBackButtonInCustomView(
         config: ScreenStackHeaderConfig,
         backButtonInCustomView: Boolean,
@@ -304,11 +311,6 @@ class ScreenStackHeaderConfigViewManager :
     override fun setTitleAlignment(
         view: ScreenStackHeaderConfig?,
         value: String?,
-    ) = Unit
-
-    override fun setPassesTouchesThroughBackground(
-        view: ScreenStackHeaderConfig?,
-        value: Boolean,
     ) = Unit
 
     override fun setTopInsetEnabled(

@@ -959,9 +959,12 @@ export interface ScreenStackHeaderConfigProps extends ViewProps {
    * (its bar button items, back button, and title menu), a custom title view, and the search bar keep their touches,
    * while a plain text title, which takes no touches of its own, lets them through like the background.
    *
-   * Has no effect when `translucent` is not `true`. Defaults to `false`.
+   * On Android, the toolbar likewise takes every touch inside its frame. When this is `true` and `translucent` is
+   * `true`, a touch that lands on the toolbar's background goes to the screen's content beneath it instead. The
+   * toolbar's children (its navigation button, title, menu, and search bar, and the header's left, center, and right
+   * views) keep their touches.
    *
-   * @platform ios
+   * Has no effect when `translucent` is not `true`. Defaults to `false`.
    */
   passesTouchesThroughBackground?: boolean | undefined;
   /**

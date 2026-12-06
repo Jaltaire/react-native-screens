@@ -4,12 +4,16 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.view.Choreographer
+import android.view.MotionEvent
 import android.view.WindowInsets
 import android.view.WindowManager
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.WindowInsetsCompat
 import com.facebook.react.modules.core.ReactChoreographer
+import com.facebook.react.uimanager.PointerEvents
+import com.facebook.react.uimanager.ReactPointerEventsView
 import com.facebook.react.uimanager.ThemedReactContext
+import com.facebook.react.uimanager.TouchTargetHelper
 import com.swmansion.rnscreens.utils.InsetsCompat
 import com.swmansion.rnscreens.utils.getDecorViewTopInset
 import com.swmansion.rnscreens.utils.resolveInsetsOrZero
@@ -25,7 +29,8 @@ import kotlin.math.max
 open class CustomToolbar(
     context: Context,
     val config: ScreenStackHeaderConfig,
-) : Toolbar(context) {
+) : Toolbar(context),
+    ReactPointerEventsView {
     // Due to edge-to-edge enforcement starting from Android SDK 35, isTopInsetEnabled prop has been
     // removed. Previously, shouldAvoidDisplayCutout, shouldApplyTopInset would directly return the
     // value of isTopInsetEnabled. Now, the values of shouldAvoidDisplayCutout, shouldApplyTopInse
@@ -73,6 +78,18 @@ open class CustomToolbar(
                 layout(left, top, right, bottom)
             }
         }
+
+    override val pointerEvents: PointerEvents
+        get() = if (config.isPassingTouchesThroughBackground) PointerEvents.BOX_NONE else PointerEvents.AUTO
+
+    override fun onTouchEvent(ev: MotionEvent): Boolean {
+        if (config.isPassingTouchesThroughBackground && isTouchOnBackground(ev)) {
+            return false
+        }
+        return super.onTouchEvent(ev)
+    }
+
+    private fun isTouchOnBackground(ev: MotionEvent): Boolean = TouchTargetHelper.findTargetTagForTouch(ev.x, ev.y, this) == id
 
     override fun requestLayout() {
         super.requestLayout()

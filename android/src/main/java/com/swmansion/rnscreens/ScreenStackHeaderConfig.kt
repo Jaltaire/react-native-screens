@@ -36,6 +36,10 @@ class ScreenStackHeaderConfig(
     var isHeaderHidden = false // named this way to avoid conflict with platform's isHidden
     var isHeaderTranslucent =
         false // named this way to avoid conflict with platform's isTranslucent
+    var passesTouchesThroughBackground = false
+
+    val isPassingTouchesThroughBackground: Boolean
+        get() = isHeaderTranslucent && passesTouchesThroughBackground
 
     var consumeTopInset by Delegates.observable(false) { _, oldValue, newValue ->
         if (oldValue != newValue && isAttachedToWindow) {
