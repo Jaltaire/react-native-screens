@@ -1,6 +1,7 @@
 package com.swmansion.rnscreens
 
 import android.annotation.SuppressLint
+import android.graphics.Color
 import android.view.View
 import com.facebook.react.bridge.ReactContext
 
@@ -19,6 +20,10 @@ class ScreenStackHeaderSubview(
     private var isReactSizeSet = false
 
     var type = Type.LEFT
+
+    init {
+        setBackgroundColor(Color.TRANSPARENT)
+    }
 
     /**
      * Whether this subview is currently hidden because the header's search bar action view is

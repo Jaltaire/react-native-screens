@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,6 +17,11 @@ import {
   SafeAreaProvider,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+import {
+  Gesture,
+  GestureDetector,
+  GestureHandlerRootView,
+} from 'react-native-gesture-handler';
 import PressableWithFeedback from '@apps/shared/PressableWithFeedback';
 import { SettingsSwitch } from '@apps/shared';
 import { createScenario } from '@apps/tests/shared/helpers';
@@ -30,7 +36,10 @@ function Content({
   setPassesTouchesThroughBackground,
   stripPresses,
   onStripPress,
+  stripGestureTaps,
+  onStripGestureTap,
   itemPresses,
+  paddedItemPresses,
 }: {
   translucent: boolean;
   setTranslucent: (value: boolean) => void;
@@ -38,10 +47,14 @@ function Content({
   setPassesTouchesThroughBackground: (value: boolean) => void;
   stripPresses: number;
   onStripPress: () => void;
+  stripGestureTaps: number;
+  onStripGestureTap: () => void;
   itemPresses: number;
+  paddedItemPresses: number;
 }) {
   const insets = useSafeAreaInsets();
   const [scrollOffset, setScrollOffset] = useState(0);
+  const stripTap = Gesture.Tap().runOnJS(true).onStart(onStripGestureTap);
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     setScrollOffset(Math.round(event.nativeEvent.contentOffset.y));
@@ -59,11 +72,15 @@ function Content({
           { top: translucent ? insets.top : 0, height: BAR_ROW_HEIGHT },
         ]}
         contentContainerStyle={styles.stripScrollContent}>
-        <PressableWithFeedback
-          testID="header-background-strip"
-          onPress={onStripPress}
-          style={styles.strip}
-        />
+        <GestureDetector gesture={stripTap}>
+          <View collapsable={false}>
+            <PressableWithFeedback
+              testID="header-background-strip"
+              onPress={onStripPress}
+              style={styles.strip}
+            />
+          </View>
+        </GestureDetector>
       </ScrollView>
       <View
         pointerEvents="box-none"
@@ -84,7 +101,9 @@ function Content({
           onValueChange={setPassesTouchesThroughBackground}
         />
         <Text testID="strip-press-count">{`Strip presses: ${stripPresses}`}</Text>
+        <Text testID="strip-gesture-tap-count">{`Strip gesture taps: ${stripGestureTaps}`}</Text>
         <Text testID="item-press-count">{`Item presses: ${itemPresses}`}</Text>
+        <Text testID="padded-item-press-count">{`Padded item presses: ${paddedItemPresses}`}</Text>
         <Text testID="strip-scroll-offset">{`Strip scroll offset: ${scrollOffset}`}</Text>
       </View>
     </View>
@@ -96,41 +115,54 @@ function TestStackV4HeaderPassesTouchesThroughBackground() {
   const [passesTouchesThroughBackground, setPassesTouchesThroughBackground] =
     useState(false);
   const [stripPresses, setStripPresses] = useState(0);
+  const [stripGestureTaps, setStripGestureTaps] = useState(0);
   const [itemPresses, setItemPresses] = useState(0);
+  const [paddedItemPresses, setPaddedItemPresses] = useState(0);
 
   return (
-    <SafeAreaProvider>
-      <ScreenStack style={styles.stack}>
-        <ScreenStackItem
-          screenId="screen"
-          headerConfig={{
-            title: 'Title',
-            translucent,
-            passesTouchesThroughBackground,
-            children: (
-              <ScreenStackHeaderRightView>
-                <PressableWithFeedback
-                  testID="header-item"
-                  onPress={() => setItemPresses(count => count + 1)}>
-                  <Text style={styles.item}>Item</Text>
-                </PressableWithFeedback>
-              </ScreenStackHeaderRightView>
-            ),
-          }}>
-          <Content
-            translucent={translucent}
-            setTranslucent={setTranslucent}
-            passesTouchesThroughBackground={passesTouchesThroughBackground}
-            setPassesTouchesThroughBackground={
-              setPassesTouchesThroughBackground
-            }
-            stripPresses={stripPresses}
-            onStripPress={() => setStripPresses(count => count + 1)}
-            itemPresses={itemPresses}
-          />
-        </ScreenStackItem>
-      </ScreenStack>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.stack}>
+      <SafeAreaProvider>
+        <ScreenStack style={styles.stack}>
+          <ScreenStackItem
+            screenId="screen"
+            headerConfig={{
+              title: 'Title',
+              translucent,
+              passesTouchesThroughBackground,
+              children: (
+                <ScreenStackHeaderRightView>
+                  <PressableWithFeedback
+                    testID="header-item"
+                    onPress={() => setItemPresses(count => count + 1)}>
+                    <Text style={styles.item}>Item</Text>
+                  </PressableWithFeedback>
+                  <Pressable
+                    testID="header-padded-item"
+                    onPress={() => setPaddedItemPresses(count => count + 1)}
+                    style={styles.paddedItem}>
+                    <Text>Padded</Text>
+                  </Pressable>
+                </ScreenStackHeaderRightView>
+              ),
+            }}>
+            <Content
+              translucent={translucent}
+              setTranslucent={setTranslucent}
+              passesTouchesThroughBackground={passesTouchesThroughBackground}
+              setPassesTouchesThroughBackground={
+                setPassesTouchesThroughBackground
+              }
+              stripPresses={stripPresses}
+              onStripPress={() => setStripPresses(count => count + 1)}
+              stripGestureTaps={stripGestureTaps}
+              onStripGestureTap={() => setStripGestureTaps(count => count + 1)}
+              itemPresses={itemPresses}
+              paddedItemPresses={paddedItemPresses}
+            />
+          </ScreenStackItem>
+        </ScreenStack>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -160,6 +192,10 @@ const styles = StyleSheet.create({
   },
   item: {
     padding: 8,
+  },
+  paddedItem: {
+    paddingHorizontal: 24,
+    paddingVertical: 8,
   },
 });
 

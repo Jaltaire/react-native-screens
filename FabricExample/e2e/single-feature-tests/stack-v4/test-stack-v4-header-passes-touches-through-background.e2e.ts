@@ -8,6 +8,7 @@ const isAndroid = device.getPlatform() === 'android';
 const itIfAndroid = isAndroid ? it : it.skip;
 
 const BETWEEN_LEADING_EDGE_AND_TITLE = { x: 40, y: 22 };
+const IN_THE_LEADING_PADDING = { x: 8, y: 17 };
 
 async function forceTapByIdiOS(id: string, point?: { x: number; y: number }) {
   const { x, y, width, height } = (
@@ -36,6 +37,20 @@ async function tapHeaderItem() {
   } else {
     await forceTapByIdiOS('header-item');
   }
+}
+
+async function tapPaddedItemInItsPadding() {
+  if (isAndroid) {
+    await element(by.id('header-padded-item')).tap(IN_THE_LEADING_PADDING);
+  } else {
+    await forceTapByIdiOS('header-padded-item', IN_THE_LEADING_PADDING);
+  }
+}
+
+async function expectStripGestureTaps(count: number) {
+  await expect(element(by.id('strip-gesture-tap-count'))).toHaveText(
+    `Strip gesture taps: ${count}`,
+  );
 }
 
 async function dragStripUpInTheBarsRow() {
@@ -67,6 +82,7 @@ describe('Stack v4 header passes touches through its background', () => {
     await expect(element(by.id('strip-press-count'))).toHaveText(
       'Strip presses: 0',
     );
+    await expectStripGestureTaps(0);
   });
 
   itIfAndroid('the bar takes a drag on its background by default', async () => {
@@ -88,6 +104,7 @@ describe('Stack v4 header passes touches through its background', () => {
     await expect(element(by.id('strip-press-count'))).toHaveText(
       'Strip presses: 1',
     );
+    await expectStripGestureTaps(1);
   });
 
   it("the bar's items keep their touches", async () => {
@@ -99,6 +116,19 @@ describe('Stack v4 header passes touches through its background', () => {
     await expect(element(by.id('strip-press-count'))).toHaveText(
       'Strip presses: 1',
     );
+    await expectStripGestureTaps(1);
+  });
+
+  it("the bar's items keep their touches where they draw nothing", async () => {
+    await tapPaddedItemInItsPadding();
+
+    await expect(element(by.id('padded-item-press-count'))).toHaveText(
+      'Padded item presses: 1',
+    );
+    await expect(element(by.id('strip-press-count'))).toHaveText(
+      'Strip presses: 1',
+    );
+    await expectStripGestureTaps(1);
   });
 
   itIfAndroid("the toolbar's title keeps its touches", async () => {
@@ -107,6 +137,7 @@ describe('Stack v4 header passes touches through its background', () => {
     await expect(element(by.id('strip-press-count'))).toHaveText(
       'Strip presses: 1',
     );
+    await expectStripGestureTaps(1);
   });
 
   itIfAndroid(
