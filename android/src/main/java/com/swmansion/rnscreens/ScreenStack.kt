@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.os.Build
 import android.view.View
+import android.view.ViewTreeObserver
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.uimanager.UIManagerHelper
 import com.swmansion.rnscreens.Screen.StackAnimation
@@ -33,6 +34,7 @@ class ScreenStack(
 
     private var childrenDrawingOrderStrategy: ChildrenDrawingOrderStrategy? = null
     private var disappearingTransitioningChildren: MutableList<View> = ArrayList()
+    private var viewRevealedBeneathTop: View? = null
 
     var goingForward = false
 
@@ -89,6 +91,7 @@ class ScreenStack(
 
         if (disappearingTransitioningChildren.isEmpty()) {
             childrenDrawingOrderStrategy?.disable()
+            viewRevealedBeneathTop = null
         }
         if (removalTransitionStarted) {
             removalTransitionStarted = false
@@ -294,8 +297,16 @@ class ScreenStack(
             } else if (newTop != null && !newTop.fragment.isAdded) {
                 if (newTop.screen.requiresEnterTransitionPostponing()) {
                     newTop.fragment.postponeEnterTransition()
+                    transaction.add(id, newTop.fragment)
+                } else if (!shouldUseOpenAnimation && stackAnimation != null && stackAnimation !== StackAnimation.NONE) {
+                    newTop.fragment.postponeEnterTransition()
+                    val revealed = newTop
+                    transaction.add(id, newTop.fragment).runOnCommit {
+                        startPostponedEnterTransitionAfterFirstDraw(revealed)
+                    }
+                } else {
+                    transaction.add(id, newTop.fragment)
                 }
-                transaction.add(id, newTop.fragment)
             }
 
             topScreenWrapper = newTop as? ScreenStackFragmentWrapper
@@ -318,6 +329,54 @@ class ScreenStack(
 
             transaction.commitNowAllowingStateLoss()
         }
+    }
+
+    private fun startPostponedEnterTransitionAfterFirstDraw(fragmentWrapper: ScreenFragmentWrapper) {
+        val fragment = fragmentWrapper.fragment
+        val view = fragment.view
+        if (view == null) {
+            fragment.startPostponedEnterTransition()
+            return
+        }
+        view.alpha = 1f
+        viewRevealedBeneathTop = view
+        val listener =
+            object : ViewTreeObserver.OnDrawListener, View.OnAttachStateChangeListener {
+                private var isStarted = false
+                private var drawsLeft = REVEALED_SCREEN_DRAWS_BEFORE_EXIT
+
+                override fun onDraw() {
+                    if (isStarted || --drawsLeft > 0) {
+                        return
+                    }
+                    isStarted = true
+                    view.post {
+                        stopListening()
+                        fragment.startPostponedEnterTransition()
+                    }
+                }
+
+                override fun onViewAttachedToWindow(attachedView: View) = Unit
+
+                override fun onViewDetachedFromWindow(detachedView: View) {
+                    if (isStarted) {
+                        return
+                    }
+                    isStarted = true
+                    if (viewRevealedBeneathTop === view) {
+                        viewRevealedBeneathTop = null
+                    }
+                    stopListening()
+                    fragment.startPostponedEnterTransition()
+                }
+
+                private fun stopListening() {
+                    view.viewTreeObserver.removeOnDrawListener(this)
+                    view.removeOnAttachStateChangeListener(this)
+                }
+            }
+        view.viewTreeObserver.addOnDrawListener(listener)
+        view.addOnAttachStateChangeListener(listener)
     }
 
     // only top visible screen should be accessible
@@ -400,6 +459,13 @@ class ScreenStack(
 
         childrenDrawingOrderStrategy?.apply(drawingOps)
 
+        viewRevealedBeneathTop?.let { revealed ->
+            val index = drawingOps.indexOfFirst { it.child === revealed }
+            if (index > 0) {
+                drawingOps.add(0, drawingOps.removeAt(index))
+            }
+        }
+
         drawAndRelease()
     }
 
@@ -443,6 +509,7 @@ class ScreenStack(
 
     companion object {
         const val TAG = "ScreenStack"
+        private const val REVEALED_SCREEN_DRAWS_BEFORE_EXIT = 2
 
         private fun needsDrawReordering(
             fragmentWrapper: ScreenFragmentWrapper,
